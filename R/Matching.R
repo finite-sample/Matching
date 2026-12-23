@@ -1310,12 +1310,15 @@ Rmatch <- function(Y, Tr, X, Z, V, All, M, BiasAdj, Weight, Weight.matrix, Var.c
 #        sss <- sqrt(Sigs[1,1])
       } #end of Var.calc==0
 
+    # I indexes focal rows before the treated/control reordering. Ties repeat I.
+    matched <- seq_len(N) %in% I
+    iot.t[!matched] <- 0
     SN <- sum(iot.t)
     var.sample <- sum((Sigs*(iot.t+iot.c*Kcount)*(iot.t+iot.c*Kcount))/(SN*SN))
 
     if (All==1)
       {
-        var.pop <- sum((Sigs*(iot.c*Kcount*Kcount+2*iot.c*Kcount-iot.c*KKcount))/(SN*SN))
+        var.pop <- sum((Sigs*(iot.c*Kcount*Kcount+2*matched*iot.c*Kcount-iot.c*KKcount))/(SN*SN))
       } else {
         var.pop=sum((Sigs*(iot.c*Kcount*Kcount-iot.c*KKcount))/(SN*SN))
       }
@@ -2894,12 +2897,15 @@ RmatchLoop <- function(Y, Tr, X, Z, V, All, M, BiasAdj, Weight, Weight.matrix, V
             Sigs <- 0.5 * matrix(1, N, 1) %*% (t(eps.sq) %*% W)/sum(W) #sss <- sqrt(Sigs[1,1])
           } #end of Var.calc==0
         
+        # I indexes focal rows before the treated/control reordering. Ties repeat I.
+        matched <- seq_len(N) %in% I
+        iot.t[!matched] <- 0
         SN <- sum(iot.t)
         var.sample <- sum((Sigs*(iot.t+iot.c*Kcount)*(iot.t+iot.c*Kcount))/(SN*SN))
         
         if (All==1)
           {
-            var.pop <- sum((Sigs*(iot.c*Kcount*Kcount+2*iot.c*Kcount-iot.c*KKcount))/(SN*SN))
+            var.pop <- sum((Sigs*(iot.c*Kcount*Kcount+2*matched*iot.c*Kcount-iot.c*KKcount))/(SN*SN))
           } else {
             var.pop=sum((Sigs*(iot.c*Kcount*Kcount-iot.c*KKcount))/(SN*SN))
           }
