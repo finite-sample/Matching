@@ -33,3 +33,13 @@ test_that("A treated row with tied controls contributes once to AI variance", {
   expect_equal(length(fit$index.treated), 3)
   expect_equal(fit$se, sqrt(2))
 })
+
+test_that("Control reuse also uses the matched denominator", {
+  tr <- c(1, 1, 1, 0, 0, 0, 0)
+  x <- c(0, 0, 100, 0, 1, 2, 3)
+  fit <- Matchby(c(3, 7, 105, 0, 1, 2, 3), tr, x, rep(1, 7),
+                 exact=TRUE, ties=TRUE, AI=TRUE, print.level=0)
+  expect_equal(fit$index.control, c(4, 4))
+  # Effects 3 and 7 contribute 8/4. Reusing control 4 adds 2*(4-2)/4.
+  expect_equal(fit$se, sqrt(3))
+})
