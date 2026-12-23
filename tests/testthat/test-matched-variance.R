@@ -23,3 +23,15 @@ test_that("weighted exact-match SE agrees with the overlapping profiles", {
     expect_equal(fit(seq_along(tr))$se, fit(overlap)$se)
   }
 })
+
+test_that("ATE reuse does not imply a focal match", {
+  # At x = 0 only the control can find two matches. At x = 2 all four can.
+  fit <- Match(c(5, 9, 0, 5, 5, 0, 0), c(1, 1, 0, 1, 1, 0, 0),
+               c(0, 0, 0, 2, 2, 2, 2), M = 2, exact = TRUE, estimand = "ATE")
+  # Focal effects are 7, 5, 5, 5, 5. The ten equally weighted pair
+  # differences are one 9 and nine 5s. Only the last four rows contribute
+  # both as focal rows and as two half-weight matches.
+  dispersion <- sum((c(7, 5, 5, 5, 5) - 5.4)^2)
+  sigma2 <- mean((c(9, rep(5, 9)) - 5.4)^2) / 2
+  expect_equal(fit$se, sqrt(dispersion + 4 * (1 + 2 - .5) * sigma2) / 5)
+})
